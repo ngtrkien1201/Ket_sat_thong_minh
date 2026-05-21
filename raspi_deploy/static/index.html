@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeVault — Khóa bảo mật két sắt gia đình</title>
+  <meta name="description" content="Hệ thống khóa bảo mật 2 lớp: mã PIN + nhận diện khuôn mặt AI cho két sắt gia đình." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          <circle cx="12" cy="16" r="1.5" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-name">SafeVault</span>
+        <span class="logo-sub">Két sắt thông minh</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item active" data-page="dashboard" id="nav-dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      <span>Dashboard</span>
+    </a>
+    <a class="nav-item" data-page="register" id="nav-register">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <line x1="19" y1="8" x2="19" y2="14"/>
+        <line x1="22" y1="11" x2="16" y2="11"/>
+      </svg>
+      <span>Đăng ký</span>
+    </a>
+    <a class="nav-item" data-page="users" id="nav-users">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <span>Người dùng</span>
+      <span class="nav-badge" id="users-badge">0</span>
+    </a>
+    <a class="nav-item" data-page="logs" id="nav-logs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10 9 9 9 8 9"/>
+      </svg>
+      <span>Lịch sử</span>
+      <span class="nav-badge pulse" id="logs-badge">0</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="system-status">
+      <div class="status-indicator online" id="server-status-dot"></div>
+      <span id="server-status-text">Máy chủ online</span>
+    </div>
+    <div class="version-tag">SafeVault v2.0 · AI Security</div>
+    <button class="btn-emergency-sidebar" id="sidebar-emergency-btn" onclick="openEmergency('door1')" style="margin-bottom:6px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Mở khẩn cấp (PIN)
+    </button>
+    <button class="btn-emergency-sidebar" id="sidebar-emergency-btn2" onclick="openEmergency('door2')" style="background:linear-gradient(135deg,#9A7D0A,#D4AF37);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Bypass Face ID
+    </button>
+  </div>
+</aside>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main-content" id="main">
+
+  <!-- MOBILE TOPBAR -->
+  <header class="topbar">
+    <button class="menu-btn" id="menu-btn" onclick="toggleSidebar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-actions">
+      <button class="btn-icon btn-icon-emergency" onclick="openEmergency('door1')" title="Khẩn cấp Cửa ngoài">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+      </button>
+      <button class="btn-icon" onclick="refreshAll()" title="Làm mới">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== PAGE: DASHBOARD ==================== -->
+  <section class="page active" id="page-dashboard">
+    <div class="page-header">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Giám sát két sắt gia đình theo thời gian thực</p>
+    </div>
+
+    <!-- INTRUSION ALERT -->
+    <div id="intrusion-panel" style="display:none;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:14px;padding:16px 20px;margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <span style="font-size:28px;">🚨</span>
+        <div style="flex:1;">
+          <div style="font-size:15px;font-weight:700;color:#f87171;letter-spacing:.5px;">⚠️ CẢNH BÁO XÂM NHẬP!</div>
+          <div id="intrusion-time" style="font-size:12px;color:#ef4444;font-family:monospace;"></div>
+          <div id="intrusion-msg" style="font-size:12px;color:#94a3b8;">Phát hiện rung/va đập bất thường vào két sắt</div>
+        </div>
+        <button onclick="dismissIntrusion()" style="background:none;border:1px solid rgba(239,68,68,0.3);color:#f87171;border-radius:8px;padding:6px 12px;cursor:pointer;">✕ Bỏ qua</button>
+      </div>
+    </div>
+    <!-- MOBILE SCAN LINK -->
+    <div id="mobile-link-card" style="display:none;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:14px;padding:16px 20px;margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <span style="font-size:28px;">📱</span>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:600;color:#F5D76E;">Xác thực khuôn mặt trên điện thoại</div>
+          <div style="font-size:12px;color:#94a3b8;">PIN đã đúng — Mở trang quét mặt trên điện thoại của bạn</div>
+        </div>
+        <a href="/mobile" target="_blank" style="background:linear-gradient(135deg,#D4AF37,#9A7D0A);border:none;color:#000;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;">Mở ngay →</a>
+      </div>
+    </div>
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card" id="stat-users">
+        <div class="stat-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value" id="total-users">0</div>
+          <div class="stat-label">Thành viên đăng ký</div>
+        </div>
+        <div class="stat-trend up">↑ Đã đăng ký</div>
+      </div>
+
+      <div class="stat-card" id="stat-access">
+        <div class="stat-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+            <polyline points="10 17 15 12 10 7"/>
+            <line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value" id="total-access">0</div>
+          <div class="stat-label">Lần mở két</div>
+        </div>
+        <div class="stat-trend">Tổng cộng</div>
+      </div>
+
+      <div class="stat-card" id="stat-granted">
+        <div class="stat-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value" id="total-granted">0</div>
+          <div class="stat-label">Xác minh thành công</div>
+        </div>
+        <div class="stat-trend up">Granted</div>
+      </div>
+
+      <div class="stat-card" id="stat-denied">
+        <div class="stat-icon red">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="15" y1="9" x2="9" y2="15"/>
+            <line x1="9" y1="9" x2="15" y2="15"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value" id="total-denied">0</div>
+          <div class="stat-label">Bị từ chối</div>
+        </div>
+        <div class="stat-trend down">Denied</div>
+      </div>
+    </div>
+
+    <!-- TRẠNG THÁI 2 CỬA -->
+    <div class="door-status-grid">
+      <!-- CỬA NGOÀI -->
+      <div class="door-status-card" id="door1-card">
+        <div class="door-status-header">
+          <div class="door-icon-wrap" id="door1-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M9 12h6"/>
+              <circle cx="15" cy="12" r="1" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <div class="door-status-title">Lớp 1 — Mã PIN</div>
+            <div class="door-status-desc">Keypad 4×4</div>
+          </div>
+        </div>
+        <div class="door-status-badge" id="door1-badge">🔒 Đang đóng</div>
+        <button class="btn btn-sm btn-emergency-door" onclick="openEmergency('door1')" id="door1-emergency-btn">
+          ⚡ Mở khẩn cấp
+        </button>
+        <button class="btn btn-sm btn-outline" onclick="fetch('/test_face', {method: 'POST'})" style="margin-top: 8px; width: 100%; border-color: #f59e0b; color: #f59e0b;">
+          🤖 Giả lập gõ mã PIN đúng
+        </button>
+      </div>
+
+      <!-- PHÒNG MỔ -->
+      <div class="door-status-card door2" id="door2-card">
+        <div class="door-status-header">
+          <div class="door-icon-wrap door2-icon" id="door2-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              <circle cx="12" cy="16" r="1.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <div class="door-status-title">Lớp 2 — Khuôn mặt</div>
+            <div class="door-status-desc">AI · Camera điện thoại</div>
+          </div>
+        </div>
+        <div class="door-status-badge door2-badge" id="door2-badge">🔒 Đang khóa</div>
+        <div class="door2-doctor" id="door2-doctor" style="display:none;">
+          👤 <span id="door2-doctor-name">—</span>
+        </div>
+        <button class="btn btn-sm btn-emergency-door btn-emergency-door2" onclick="openEmergency('door2')" id="door2-emergency-btn">
+          ⚡ Bypass Face ID
+        </button>
+      </div>
+    </div>
+
+    <!-- SURGERY STATE MACHINE PANEL -->
+    <div class="surgery-panel" id="surgery-panel">
+      <div class="surgery-panel-inner" id="surgery-panel-inner">
+        <!-- TRẠNG THÁI: PHÒNG TRỐNG -->
+        <div class="surgery-idle" id="surgery-idle">
+          <div class="surgery-idle-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              <circle cx="12" cy="16" r="1.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="surgery-idle-text">
+            <h3>Két Sắt — Đang Khóa</h3>
+            <p>Chưa có phiên mở két nào đang diễn ra</p>
+          </div>
+        </div>
+        <div class="surgery-active" id="surgery-active" style="display:none;">
+          <div class="surgery-active-header">
+            <div class="surgery-pulse-dot"></div>
+            <span class="surgery-live-tag">KÉT ĐANG MỞ</span>
+          </div>
+          <div class="surgery-info">
+            <div class="surgery-surgeon">
+              <div class="surgery-surgeon-avatar" id="surgery-avatar">A</div>
+              <div>
+                <div class="surgery-surgeon-label">Người mở két</div>
+                <div class="surgery-surgeon-name" id="surgery-surgeon-name">—</div>
+              </div>
+            </div>
+            <div class="surgery-timer">
+              <div class="surgery-timer-label">Thời gian đã mở</div>
+              <div class="surgery-timer-value" id="surgery-timer">00:00:00</div>
+            </div>
+          </div>
+          <button class="btn-complete-surgery" id="btn-complete-surgery" onclick="closeVault()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20">
+              <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            Đóng Két Sắt
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LỊCH SỬ PHÒNG MỔ GẦN ĐÂY -->
+    <div class="recent-section">
+      <div class="section-header">
+        <h2 class="section-title">Lịch sử mở két gần đây</h2>
+        <button class="btn-text" onclick="switchPage('logs')">Xem tất cả →</button>
+      </div>
+      <div class="recent-logs" id="recent-logs">
+        <div class="empty-state">
+          <div class="empty-icon">🔐</div>
+          <p>Chưa có lần mở két nào</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE: REGISTER ==================== -->
+  <section class="page" id="page-register">
+    <div class="page-header">
+      <h1 class="page-title">Đăng ký khuôn mặt</h1>
+      <p class="page-subtitle">Thêm thành viên gia đình vào hệ thống nhận diện</p>
+    </div>
+
+    <div class="register-layout">
+      <!-- WEBCAM PANEL -->
+      <div class="glass-card camera-panel">
+        <div class="camera-header">
+          <h3>📷 Camera Preview</h3>
+          <div class="camera-controls">
+            <span class="capture-counter-badge" id="capture-counter">0 / 5</span>
+            <button class="btn btn-sm" id="start-cam-btn" onclick="startCamera()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <polygon points="23 7 16 12 23 17 23 7"/>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+              </svg>
+              Bật Camera
+            </button>
+            <button class="btn btn-sm btn-danger" id="stop-cam-btn" onclick="stopCamera()" style="display:none;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <rect x="6" y="6" width="12" height="12"/>
+              </svg>
+              Tắt
+            </button>
+          </div>
+        </div>
+
+        <div class="video-container" id="video-container">
+          <div class="camera-placeholder" id="camera-placeholder">
+            <div class="camera-placeholder-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="64" height="64">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </div>
+            <p>Nhấn "Bật Camera" để bắt đầu</p>
+          </div>
+          <video id="webcam" autoplay playsinline style="display:none;"></video>
+          <canvas id="snapshot-canvas" style="display:none;"></canvas>
+
+          <!-- FACE OVERLAY -->
+          <div class="face-overlay" id="face-overlay" style="display:none;">
+            <div class="face-corner tl"></div>
+            <div class="face-corner tr"></div>
+            <div class="face-corner bl"></div>
+            <div class="face-corner br"></div>
+            <div class="scan-line"></div>
+          </div>
+        </div>
+
+        <!-- MULTI-SNAPSHOT PREVIEW GRID -->
+        <div class="snapshot-preview" id="snapshot-preview" style="display:none;">
+          <h4>📸 Ảnh đã chụp</h4>
+          <div class="multi-preview-grid" id="multi-preview-grid"></div>
+          <button class="btn btn-sm btn-outline" onclick="retakePhoto()">🗑 Xóa hết & chụp lại</button>
+        </div>
+
+        <div class="camera-actions" id="camera-actions" style="display:none;">
+          <button class="btn btn-capture" id="capture-btn" onclick="capturePhoto()">
+            <span class="capture-icon">📸</span>
+            Chụp ảnh
+          </button>
+        </div>
+      </div>
+
+      <!-- FORM PANEL -->
+      <div class="glass-card form-panel">
+        <h3>👤 Thông tin Thành viên</h3>
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Họ và tên thành viên</label>
+          <input
+            class="form-input"
+            type="text"
+            id="reg-name"
+            placeholder="Nhập tên thành viên..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Trạng thái</label>
+          <div class="status-row" id="reg-status">
+            <div class="status-step done" id="step-name">
+              <div class="step-icon">✓</div>
+              <span>Nhập tên</span>
+            </div>
+            <div class="status-step" id="step-photo">
+              <div class="step-icon">2</div>
+              <span>Chụp 50 ảnh</span>
+            </div>
+            <div class="status-step" id="step-done">
+              <div class="step-icon">3</div>
+              <span>Hoàn thành</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-large" id="register-btn" onclick="registerUser()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <line x1="19" y1="8" x2="19" y2="14"/>
+            <line x1="22" y1="11" x2="16" y2="11"/>
+          </svg>
+          Đăng ký
+        </button>
+
+        <div class="register-tips">
+          <h4>💡 Hướng dẫn chụp ảnh</h4>
+          <ul>
+            <li><b>Chụp nhiều góc độ:</b> Nhìn thẳng, xoay trái/phải, ngẩng/cúi đầu</li>
+            <li><b>Biểu cảm đa dạng:</b> Bình thường, cười mỉm, nhắm mắt</li>
+            <li><b>Ánh sáng:</b> Thay đổi góc sáng hoặc phòng chụp để AI học tốt hơn</li>
+            <li><b>Khoảng cách:</b> Đưa gần và xa camera một chút</li>
+          </ul>
+          <p style="margin-top:8px;color:var(--text-muted);font-size:12px;">
+            📌 Khuyến nghị chụp đủ 50 ảnh với nhiều điều kiện ánh sáng và góc độ.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT TOAST AREA -->
+    <div id="register-result"></div>
+  </section>
+
+  <!-- ==================== PAGE: USERS ==================== -->
+  <section class="page" id="page-users">
+    <div class="page-header">
+      <h1 class="page-title">Danh sách Thành viên</h1>
+      <p class="page-subtitle">Quản lý thành viên gia đình đã đăng ký nhận diện khuôn mặt</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="user-search" placeholder="Tìm kiếm thành viên..." oninput="filterUsers()" />
+      </div>
+      <button class="btn btn-sm btn-outline" onclick="loadUsers()">🔄 Làm mới</button>
+    </div>
+    <div class="users-grid" id="users-grid">
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <p>Chưa có thành viên nào</p>
+        <button class="btn btn-sm btn-primary" onclick="switchPage('register')">+ Đăng ký ngay</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE: LOGS ==================== -->
+  <section class="page" id="page-logs">
+    <div class="page-header">
+      <h1 class="page-title">Lịch sử mở két</h1>
+      <p class="page-subtitle">Nhật ký mở két sắt theo thời gian thực</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-group">
+        <button class="filter-btn active" data-filter="all" onclick="filterLogs('all', this)">Tất cả</button>
+        <button class="filter-btn" data-filter="granted" onclick="filterLogs('granted', this)">
+          <span class="dot green"></span>Thành công
+        </button>
+        <button class="filter-btn" data-filter="denied" onclick="filterLogs('denied', this)">
+          <span class="dot red"></span>Từ chối
+        </button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-outline" onclick="loadLogs()">🔄 Làm mới</button>
+        <button class="btn btn-sm btn-danger" onclick="clearLogs()">🗑 Xóa log</button>
+      </div>
+    </div>
+
+    <div class="logs-table-wrapper">
+      <table class="logs-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Thành viên</th>
+            <th>Kết quả</th>
+            <th>Thời gian</th>
+          </tr>
+        </thead>
+        <tbody id="logs-tbody">
+          <tr>
+            <td colspan="4" class="empty-row">
+              <div class="empty-state">
+                <div class="empty-icon">🏥</div>
+                <p>Chưa có dữ liệu</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== EMERGENCY MODAL ===== -->
+<div class="modal-overlay" id="emergency-modal">
+  <div class="modal modal-emergency">
+    <div class="emergency-modal-header">
+      <div class="emergency-modal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="36" height="36">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+      </div>
+      <div>
+        <h3 id="emergency-modal-title">⚠️ Mở cửa khẩn cấp</h3>
+        <p class="emergency-subtitle" id="emergency-modal-desc">Thao tác này sẽ mở khóa NGAY LẬP TỨC</p>
+      </div>
+    </div>
+    <div class="emergency-warning">
+      <span>🔴</span> Lệnh sẽ gửi qua MQTT đến ESP32 và mở relay ngay lập tức.
+      Toàn bộ hoạt động được ghi lại vào log.
+    </div>
+    <div class="emergency-countdown-wrap" id="emergency-countdown-wrap">
+      <div class="countdown-label">Tự động hủy sau</div>
+      <div class="countdown-ring">
+        <svg class="countdown-svg" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="33" class="countdown-track"/>
+          <circle cx="40" cy="40" r="33" class="countdown-progress" id="countdown-circle"/>
+        </svg>
+        <div class="countdown-number" id="countdown-number">5</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeEmergency()" id="emergency-cancel-btn">✕ Hủy</button>
+      <button class="btn btn-emergency-confirm" id="emergency-confirm-btn" onclick="confirmEmergency()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        XÁC NHẬN MỞ KHÓA
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ===== DELETE USER MODAL ===== -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <div class="modal-icon danger-icon">⚠️</div>
+    <h3>Xóa thành viên</h3>
+    <p>Bạn có chắc muốn xóa <strong id="delete-name"></strong>?<br>Hành động này không thể hoàn tác.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeDeleteModal()">Hủy</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Xóa</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
